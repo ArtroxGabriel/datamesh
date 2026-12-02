@@ -32,6 +32,11 @@ class ModeRequest(BaseModel):
 class ScenarioRequest(BaseModel):
     scenario: str
     automatic: bool = True
+    filter_device_id: str | None = None
+    filter_device_type: str | None = None
+    power_on: bool | None = None
+    target_temp_c: float | None = None
+    fan_speed_pct: int | None = None
 
 
 class ActionRequest(BaseModel):
@@ -330,15 +335,23 @@ def start_run(request: ScenarioRequest) -> dict:
     state = snapshot()
     if not state.get("ready"):
         raise HTTPException(503, "Laboratório indisponível")
+    payload: dict[str, object] = {
+        "scenario": request.scenario,
+        "automatic": request.automatic,
+        "mode": state["security"]["mode"],
+    }
+    if request.filter_device_id:
+        payload["filter_device_id"] = request.filter_device_id.strip()
+    if request.filter_device_type:
+        payload["filter_device_type"] = request.filter_device_type
+    if request.power_on is not None:
+        payload["power_on"] = request.power_on
+    if request.target_temp_c is not None:
+        payload["target_temp_c"] = request.target_temp_c
+    if request.fan_speed_pct is not None:
+        payload["fan_speed_pct"] = request.fan_speed_pct
     try:
-        result = fetch(
-            ATTACKER + "/run",
-            {
-                "scenario": request.scenario,
-                "automatic": request.automatic,
-                "mode": state["security"]["mode"],
-            },
-        )
+        result = fetch(ATTACKER + "/run", payload)
     except urllib.error.HTTPError as err:
         raise HTTPException(err.code, "Cenário indisponível") from err
     if not isinstance(result, dict):
@@ -352,6 +365,17 @@ def continue_run() -> dict:
         result = fetch(ATTACKER + "/continue", {})
     except urllib.error.HTTPError as err:
         raise HTTPException(err.code, "Nenhum replay aguardando confirmação") from err
+    if not isinstance(result, dict):
+        raise HTTPException(502, "Resposta inválida")
+    return result
+
+
+@app.post("/api/stop")
+def stop_run() -> dict:
+    try:
+        result = fetch(ATTACKER + "/stop", {})
+    except urllib.error.HTTPError as err:
+        raise HTTPException(err.code, "Nenhum replay em andamento") from err
     if not isinstance(result, dict):
         raise HTTPException(502, "Resposta inválida")
     return result

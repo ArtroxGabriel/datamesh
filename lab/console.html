@@ -1,67 +1,761 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DataMesh Monitor · Laboratório de Segurança</title>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DataMesh DCIM · Laboratório de Segurança</title>
 <style>
-:root{--bg:#edf2f7;--panel:#ffffff;--line:#d1d9e6;--border-input:#cbd5e1;--muted:#64748b;--text:#0f172a;--primary:#0066cc;--primary-hover:#0052a3;--green:#0a8754;--red:#dc2626;--amber:#b45309}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:14px;color:var(--text);line-height:1.4}
-main{max-width:1550px;margin:auto;padding:20px 28px 36px}
-header,.head,.toolbar,.summary{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.brand{display:flex;align-items:flex-start;gap:12px}
-.badge-dcim{background:#0b2545;color:#fff;font-weight:800;font-size:15px;padding:5px 10px;border-radius:6px;letter-spacing:.05em;height:28px;display:inline-flex;align-items:center}
-h1{font-size:20px;margin:0;line-height:28px}h2{font-size:14px;margin:0;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
-p{color:var(--muted);margin:4px 0 0}
-.nav-link{font-size:12px;font-weight:600;color:var(--primary);text-decoration:none;padding:5px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+:root{
+  --bg:#edf2f7;--panel:#ffffff;--surface:#f8fafc;--line:#d1d9e6;--border:#cbd5e1;
+  --muted:#64748b;--text:#0f172a;--primary:#0066cc;--primary-hover:#0052a3;
+  --green:#0a8754;--green-bg:#ecfdf5;--green-bd:#a7f3d0;
+  --red:#dc2626;--red-bg:#fef2f2;--red-bd:#fecaca;
+  --amber:#b45309;--amber-bg:#fffbeb;--amber-bd:#fde68a;
+  --blue-bg:#eff6ff;--blue-bd:#bfdbfe;
+  --code-bg:#0f172a;--code-fg:#e2e8f0;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:14px;color:var(--text);line-height:1.45}
+main{max-width:1460px;margin:auto;padding:18px 24px 36px}
+header,.row,.between{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.between{justify-content:space-between}
+.brand{display:flex;align-items:center;gap:12px}
+.badge-dcim{background:#0b2545;color:#fff;font-weight:800;font-size:15px;padding:5px 10px;border-radius:6px;letter-spacing:.05em}
+h1{font-size:20px;margin:0}
+h2{font-size:14px;margin:0;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+h3{font-size:15px;margin:0}
+p{margin:4px 0 0;color:var(--muted)}
+.nav-link{font-size:12px;font-weight:600;color:var(--primary);text-decoration:none;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
 .nav-link:hover{border-color:var(--primary)}
-.badge{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:700}
-.secure{background:var(--green);border-color:var(--green);color:#fff}.insecure{background:var(--red);border-color:var(--red);color:#fff}
-.grid{display:grid;grid-template-columns:minmax(250px,310px) 1fr;gap:16px;margin-top:18px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;min-width:0;box-shadow:0 1px 2px rgba(15,23,42,.04)}
-.stack{display:grid;gap:16px;align-content:start}
-.mode-buttons,.scenario-list{display:grid;gap:8px;margin-top:12px}
-button{font:inherit;font-weight:600;color:var(--text);background:#fff;border:1px solid var(--border-input);border-radius:7px;padding:9px 12px;text-align:left;cursor:pointer;transition:background-color .15s,border-color .15s}
-button:hover:not(:disabled){border-color:var(--primary)}button:disabled{opacity:.45;cursor:not-allowed}
-.primary{background:var(--primary);border-color:var(--primary);color:#fff}.primary:hover:not(:disabled){background:var(--primary-hover)}
-.danger{background:var(--red);border-color:var(--red);color:#fff}
-.hint{font-size:12px;line-height:1.5;color:var(--muted)}
-.toggle{display:flex;align-items:center;gap:9px;margin:14px 0;color:var(--text);font-weight:500}
-input{accent-color:var(--primary)}.content{display:grid;gap:16px}
-.topology{display:flex;align-items:center;justify-content:space-around;gap:10px;flex-wrap:wrap;min-height:110px}
-.node{border:1px solid var(--line);border-radius:9px;padding:12px 14px;background:#f8fafc;text-align:center;min-width:125px;font-weight:600}
-.node small{display:block;color:var(--muted);font-weight:400;margin-top:4px}
-.arrow{color:var(--primary);font-size:20px;font-weight:700}
-.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.metric{background:#f8fafc;border:1px solid var(--line);padding:12px;border-radius:8px}
-.metric strong{font-size:20px;display:block;color:var(--text)}.metric span{font-size:11px;color:var(--muted)}
-.charts{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-svg{width:100%;height:140px;background:#f8fafc;border:1px solid var(--line);border-radius:8px;margin-top:10px}
-polyline{fill:none;stroke-width:2.2}.legend{font-size:12px;color:var(--muted)}
-.events{max-height:270px;overflow:auto;margin-top:12px}
-.event{border-left:3px solid var(--border-input);padding:8px 10px;margin-bottom:7px;background:#f8fafc;border-radius:0 6px 6px 0;overflow-wrap:anywhere}
-.event time{color:var(--muted);font-size:11px}
-.event.attacker{border-color:var(--amber);background:#fffbeb}
-.event.system{border-color:var(--primary);background:#eff6ff}
-.comparison{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
-select{width:100%;margin-top:8px;background:#fff;color:var(--text);border:1px solid var(--border-input);border-radius:7px;padding:7px}
-.result{background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:12px;min-height:70px}
-.status{color:var(--amber);font-weight:600;min-height:20px;font-size:12px}.subtle{font-size:12px;color:var(--muted);margin-top:6px}
-@media(max-width:900px){.grid,.charts{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(3,1fr)}}
-@media(max-width:480px){main{padding:12px}.metrics,.comparison{grid-template-columns:1fr}.arrow{display:none}}
-</style></head><body><main>
-<header>
-  <div class="brand"><span class="badge-dcim">DCIM</span><div><h1>Laboratório de Segurança</h1><p>Ataques reais, respostas observadas em rede isolada (:8081)</p></div></div>
-  <div class="toolbar"><a class="nav-link" href="http://127.0.0.1:8080" target="_blank">Dashboard (:8080)</a><a class="nav-link" href="http://127.0.0.1:8082" target="_blank">Gestão (:8082)</a><span id="connection" class="badge">Conectando…</span><span id="mode" class="badge">Modo desconhecido</span></div>
-</header>
-<div class="grid"><aside class="stack"><section class="panel"><h2>01 · Ambiente</h2><p class="hint">A troca recria toda a pilha. O console permanece disponível.</p><div class="mode-buttons"><button class="primary" data-mode="secure">Ativar modo seguro</button><button class="danger" data-mode="insecure">Ativar modo inseguro</button></div><p id="status" class="status"></p></section><section class="panel"><h2>02 · Cenários</h2><p class="hint">Os alvos são fixos na rede de demonstração.</p><div class="scenario-list"><button data-run="sniff">◉ &nbsp; Inspecionar telemetria</button><button data-run="replay">↻ &nbsp; Replay e anomalia</button><button data-run="hijack">⚡ &nbsp; Tentar controlar o AC</button></div><label class="toggle"><input type="checkbox" id="automatic" checked> Replay automático</label><button id="continue" disabled>Acionar anomalia e continuar</button><p class="hint">No modo manual o replay pausa após capturar o pacote.</p></section></aside>
-<div class="content"><section class="panel"><div class="head"><div><h2>Topologia observada</h2><p class="hint">Captura no namespace de rede do Gateway; setas indicam conexões, não pacotes individuais.</p></div><span class="badge" id="runstate">Sem cenário ativo</span></div><div class="topology"><div class="node">Fontes <small id="sources">Aguardando fontes</small></div><span class="arrow">→</span><div class="node">Gateway <small>UDP · TCP · gRPC</small></div><span class="arrow">↔</span><div class="node">Cliente <small>Dashboard</small></div><span class="arrow">↔</span><div class="node">Atacante <small>Rede isolada</small></div></div><div class="metrics"><div class="metric"><strong id="udp">—</strong><span>Pacotes UDP observados</span></div><div class="metric"><strong id="tcp">—</strong><span>Pacotes TCP observados</span></div><div class="metric"><strong id="bytes">—</strong><span>Bytes capturados</span></div></div></section>
-<div class="charts"><section class="panel"><h2>Temperatura do sensor</h2><p class="legend">Leituras aceitas pelo Gateway · °C</p><svg viewBox="0 0 400 140" preserveAspectRatio="none"><path d="M0 112H400 M0 72H400 M0 32H400" stroke="#e2e8f0"/><polyline id="temp-line" stroke="#0066cc" points=""/></svg><div id="temperature" class="subtle">Aguardando dados</div></section><section class="panel"><h2>Tráfego observado</h2><p class="legend">Bytes por segundo · captura no Gateway</p><svg viewBox="0 0 400 140" preserveAspectRatio="none"><path d="M0 112H400 M0 72H400 M0 32H400" stroke="#e2e8f0"/><polyline id="traffic-line" stroke="#0a8754" points=""/></svg><div id="traffic-label" class="subtle">Aguardando dados</div></section></div>
-<section class="panel"><div class="head"><div><h2>Linha do tempo</h2><p class="hint">Ações do atacante e rejeições registradas pelo Gateway.</p></div></div><div id="events" class="events"><p>Nenhum evento nesta sessão.</p></div></section><section class="panel"><h2>Comparar execuções</h2><p class="hint">Última execução concluída de cada modo; dados preservados entre reinícios.</p><div class="comparison"><div class="result"><strong style="color:var(--red)">Inseguro</strong><select id="select-insecure" aria-label="Execução insegura"></select><div id="compare-insecure" class="hint">Nenhuma execução concluída.</div></div><div class="result"><strong style="color:var(--green)">Seguro</strong><select id="select-secure" aria-label="Execução segura"></select><div id="compare-secure" class="hint">Nenhuma execução concluída.</div></div></div></section></div></div></main>
+.badge{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:6px}
+.badge.secure{background:var(--green);border-color:var(--green);color:#fff}
+.badge.insecure{background:var(--red);border-color:var(--red);color:#fff}
+.badge.warn{background:var(--amber-bg);border-color:var(--amber-bd);color:var(--amber)}
+.badge.info{background:var(--blue-bg);border-color:var(--blue-bd);color:var(--primary)}
+.badge.ok{background:var(--green-bg);border-color:var(--green-bd);color:var(--green)}
+.badge.bad{background:var(--red-bg);border-color:var(--red-bd);color:var(--red)}
+button{font:inherit;font-weight:600;color:var(--text);background:#fff;border:1px solid var(--border);border-radius:7px;padding:8px 14px;cursor:pointer;transition:.15s}
+button:hover:not(:disabled){border-color:var(--primary)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.btn-primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn-primary:hover:not(:disabled){background:var(--primary-hover)}
+.btn-danger{background:var(--red);border-color:var(--red);color:#fff}
+.btn-success{background:var(--green);border-color:var(--green);color:#fff}
+.btn-sm{padding:6px 10px;font-size:12px}
+.status-bar{min-height:20px;margin-top:8px;font-size:13px;font-weight:600;color:var(--amber)}
+
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.tab{background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:14px 16px;text-align:left;cursor:pointer;transition:.15s}
+.tab:hover{border-color:var(--primary)}
+.tab.active{border-color:var(--primary);background:var(--blue-bg);box-shadow:0 2px 8px rgba(0,102,204,.12)}
+.tab strong{display:block;font-size:15px;color:var(--text)}
+.tab span{display:block;font-size:12px;color:var(--muted);margin-top:3px}
+
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;margin-top:16px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.stage-head{padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.toggle{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;color:var(--text)}
+input[type=checkbox]{accent-color:var(--primary)}
+
+.verdict{border-radius:9px;padding:14px 16px;margin-bottom:16px;border:1px solid var(--line);background:var(--surface);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.verdict strong{font-size:15px;display:block}
+.verdict span{font-size:13px;color:var(--muted)}
+.verdict.bad{background:var(--red-bg);border-color:var(--red-bd)}
+.verdict.bad strong{color:var(--red)}
+.verdict.ok{background:var(--green-bg);border-color:var(--green-bd)}
+.verdict.ok strong{color:var(--green)}
+.verdict.warn{background:var(--amber-bg);border-color:var(--amber-bd)}
+.verdict.warn strong{color:var(--amber)}
+
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:14px;min-width:0}
+.card.bad{background:var(--red-bg);border-color:var(--red-bd)}
+.card.ok{background:var(--green-bg);border-color:var(--green-bd)}
+.card.warn{background:var(--amber-bg);border-color:var(--amber-bd)}
+.card-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.card-big{font-size:20px;font-weight:800;margin-top:6px;color:var(--text);word-break:break-word}
+.card-sub{font-size:12px;color:var(--muted);margin-top:6px}
+
+.pkt-list{display:grid;gap:6px;margin-bottom:16px}
+.pkt-row{display:grid;grid-template-columns:36px 230px 64px 72px 150px 1fr;gap:10px;align-items:center;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);cursor:pointer;font-size:13px}
+.pkt-row:hover{border-color:var(--primary)}
+.pkt-row.selected{border-color:var(--primary);background:var(--blue-bg);font-weight:600}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}
+.kv-table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
+.kv-table th,.kv-table td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top;word-break:break-all}
+.kv-table th{color:var(--muted);width:38%;font-weight:600}
+pre.hex{margin:10px 0 0;background:var(--code-bg);color:var(--code-fg);padding:12px;border-radius:8px;overflow:auto;font-size:12px;line-height:1.5;max-height:290px}
+
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.step{border:1px solid var(--line);border-radius:9px;padding:12px;background:var(--surface)}
+.step.done{border-color:var(--green-bd);background:var(--green-bg)}
+.step.active{border-color:var(--primary);background:var(--blue-bg)}
+.step-num{font-size:11px;font-weight:800;text-transform:uppercase;color:var(--muted)}
+.step strong{display:block;margin-top:3px;font-size:14px}
+.step small{display:block;margin-top:4px;color:var(--muted);font-size:12px;word-break:break-word}
+
+.feed{max-height:220px;overflow:auto;display:grid;gap:6px;margin-top:10px}
+.feed-item{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:7px;background:var(--surface);border:1px solid var(--line);font-size:12px;flex-wrap:wrap}
+.feed-item.sensor{border-left:4px solid var(--red);background:var(--red-bg)}
+.feed-item.replay{border-left:4px solid var(--amber);background:var(--amber-bg)}
+.feed-item.captured{border-left:4px solid var(--primary);background:var(--blue-bg)}
+
+.ac-compare{display:grid;grid-template-columns:1fr 36px 1fr;gap:10px;align-items:center;margin-top:12px}
+.arrow-big{text-align:center;font-size:22px;font-weight:800;color:var(--muted)}
+.empty{text-align:center;padding:28px 16px;color:var(--muted);border:1px dashed var(--border);border-radius:9px;background:var(--surface)}
+
+select,input[type=number]{background:#fff;color:var(--text);border:1px solid var(--border);border-radius:7px;padding:7px 9px;font:inherit}
+.form-bar{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:9px;margin-bottom:14px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:140px}
+.field label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.hidden{display:none!important}
+details summary{cursor:pointer;font-weight:700;color:var(--muted);text-transform:uppercase;font-size:12px;letter-spacing:.04em}
+.events{max-height:220px;overflow:auto;margin-top:10px}
+.event{border-left:3px solid var(--border);padding:7px 10px;margin-bottom:6px;background:var(--surface);border-radius:0 6px 6px 0;font-size:12px;overflow-wrap:anywhere}
+.event.attacker{border-color:var(--amber);background:var(--amber-bg)}
+.event.system{border-color:var(--primary);background:var(--blue-bg)}
+.event time{color:var(--muted);font-size:11px;display:block}
+@media(max-width:980px){.tabs,.grid-2,.grid-3,.steps,.ac-compare{grid-template-columns:1fr}.pkt-row{grid-template-columns:1fr}.arrow-big{display:none}}
+</style>
+</head>
+<body>
+<main>
+  <header class="between">
+    <div class="brand">
+      <span class="badge-dcim">DCIM</span>
+      <div>
+        <h1>Laboratório de Segurança</h1>
+        <p>Demonstração prática em rede isolada (:8081) · Redes de Computadores 2</p>
+      </div>
+    </div>
+    <div class="row">
+      <button class="btn-sm btn-danger" data-mode="insecure">Modo Inseguro</button>
+      <button class="btn-sm btn-success" data-mode="secure">Modo Seguro</button>
+      <span id="mode" class="badge">Modo desconhecido</span>
+      <span id="connection" class="badge">Conectando…</span>
+      <a class="nav-link" href="http://127.0.0.1:8080" target="_blank">Dashboard (:8080)</a>
+      <a class="nav-link" href="http://127.0.0.1:8082" target="_blank">Gestão (:8082)</a>
+    </div>
+  </header>
+  <div id="status" class="status-bar"></div>
+
+  <nav class="tabs" aria-label="Cenários de ataque">
+    <button class="tab active" data-tab="sniff">
+      <strong>1 · Inspecionar Telemetria (Sniff)</strong>
+      <span>Confidencialidade · Origem → Destino, payload e hex</span>
+    </button>
+    <button class="tab" data-tab="replay">
+      <strong>2 · Replay + Anomalia</strong>
+      <span>Integridade &amp; Frescor · Captura, alerta real e rajada</span>
+    </button>
+    <button class="tab" data-tab="hijack">
+      <strong>3 · Controlar AC (Hijack)</strong>
+      <span>Autenticidade &amp; mTLS · Atuação gRPC :50051</span>
+    </button>
+  </nav>
+
+  <section class="panel">
+    <div id="controls-sniff" class="form-bar">
+      <div class="field">
+        <label for="sniff-type">Filtrar por device_type</label>
+        <select id="sniff-type">
+          <option value="">Todos os tipos</option>
+          <option value="RACK_PDU">PDU (RACK_PDU)</option>
+          <option value="TEMPERATURE_SENSOR">Sensor Térmico (TEMPERATURE_SENSOR)</option>
+          <option value="AIR_CONDITIONER">Ar-Condicionado (AIR_CONDITIONER)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="sniff-device">Filtrar por device_id</label>
+        <select id="sniff-device">
+          <option value="">Qualquer dispositivo</option>
+        </select>
+      </div>
+      <button id="btn-run-sniff" class="btn-primary">◉ Capturar pacotes</button>
+    </div>
+
+    <div id="controls-hijack" class="form-bar hidden">
+      <div class="field">
+        <label for="hijack-power">Ação no AC</label>
+        <select id="hijack-power">
+          <option value="false">Desligar (OFF)</option>
+          <option value="true">Ligar (ON)</option>
+        </select>
+      </div>
+      <div class="field" style="min-width:120px">
+        <label for="hijack-temp">Temp. alvo (°C)</label>
+        <input id="hijack-temp" type="number" min="16" max="32" step="0.5" value="28">
+      </div>
+      <div class="field" style="min-width:110px">
+        <label for="hijack-fan">Fan (%)</label>
+        <input id="hijack-fan" type="number" min="0" max="100" step="5" value="0">
+      </div>
+      <button id="btn-run-hijack" class="btn-primary">⚡ Enviar comando gRPC</button>
+    </div>
+
+    <div id="stage"></div>
+  </section>
+
+  <section class="panel">
+    <div class="between">
+      <div>
+        <h2>Comparar Inseguro vs. Seguro (<span id="compare-title">Sniff</span>)</h2>
+        <p>Resultados salvos para o cenário selecionado; preservados ao alternar o modo.</p>
+      </div>
+    </div>
+    <div class="grid-2" style="margin-top:12px">
+      <div class="card">
+        <strong style="color:var(--red)">Cenário Inseguro</strong>
+        <select id="select-insecure" aria-label="Execução insegura"></select>
+        <div id="compare-insecure" class="card-sub">Nenhuma execução concluída.</div>
+      </div>
+      <div class="card">
+        <strong style="color:var(--green)">Cenário Seguro</strong>
+        <select id="select-secure" aria-label="Execução segura"></select>
+        <div id="compare-secure" class="card-sub">Nenhuma execução concluída.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <details>
+      <summary>Linha do tempo técnica (eventos do atacante e rejeições do Gateway)</summary>
+      <div id="events" class="events"><p>Nenhum evento nesta sessão.</p></div>
+    </details>
+  </section>
+</main>
+
 <script>
-const $=id=>document.getElementById(id);let previous=null, traffic=[], lastState=null;
-function line(id,values,min,max){if(values.length<2){$(id).setAttribute('points','');return}const hi=max??Math.max(1,...values),lo=min??0,span=Math.max(hi-lo,1);$(id).setAttribute('points',values.map((v,i)=>`${i*400/(values.length-1)},${130-Math.max(0,Math.min(1,(v-lo)/span))*120}`).join(' '))}
-async function post(path,body={}){try{let r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});let data=await r.json();if(!r.ok)throw Error(data.detail||'Falha');$('status').textContent='';}catch(e){$('status').textContent=e.message}}
-for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>post('/api/mode',{mode:b.dataset.mode});for(const b of document.querySelectorAll('[data-run]'))b.onclick=()=>post('/api/run',{scenario:b.dataset.run,automatic:$('automatic').checked});$('continue').onclick=()=>post('/api/continue');
-function render(s){lastState=s;let mode=s.security?.mode, run=s.attacker?.run,ready=s.ready;$('connection').textContent=ready?'● Conectado':s.switching?'⟳ Reiniciando':'○ Indisponível';$('mode').textContent=mode==='secure'?'● SEGURO':mode==='insecure'?'● INSEGURO':'Modo desconhecido';$('mode').className='badge '+(mode||'');$('status').textContent=s.switch_error||s.error||(s.switching?'Recriando serviços…':'');document.querySelectorAll('[data-mode],[data-run]').forEach(b=>b.disabled=!ready||!!run);$('continue').disabled=!ready||run?.state!=='waiting';$('runstate').textContent=run?`${run.scenario} · ${run.state}`:'Sem cenário ativo';$('sources').textContent=(s.devices||[]).filter(d=>d.is_online).length+' fontes online';let st=s.attacker?.traffic;if(st){$('udp').textContent=st.udp_packets;$('tcp').textContent=st.tcp_packets;$('bytes').textContent=st.bytes.toLocaleString('pt-BR');if(previous){let dt=(Date.now()-previous.t)/1000;traffic.push(Math.max(0,(st.bytes-previous.bytes)/Math.max(.1,dt)));if(traffic.length>60)traffic.shift()}previous={bytes:st.bytes,t:Date.now()};line('traffic-line',traffic);$('traffic-label').textContent=st.error||`${Math.round(traffic.at(-1)||0).toLocaleString('pt-BR')} bytes/s`}
-let h=(s.history||[]).filter(x=>x.device_type==='TEMPERATURE_SENSOR').sort((a,b)=>a.timestamp_ms-b.timestamp_ms).slice(-60);line('temp-line',h.map(x=>x.temperature_c),15,45);if(h.length)$('temperature').textContent=`${h.at(-1).device_id} · ${h.at(-1).temperature_c.toFixed(1)} °C · alerta ${h.at(-1).is_alert?'ativo':'inativo'}`;
-let output=$('events');output.replaceChildren();let gateway=(s.security?.events||[]).map(x=>({timestamp_ms:x.timestamp_ms,source:'system',message:'Gateway: '+x.message}));let selected=run||s.runs?.[0];let entries=[...(selected?.events||[]),...gateway].sort((a,b)=>b.timestamp_ms-a.timestamp_ms).slice(0,80);if(!entries.length){output.textContent='Nenhum evento nesta sessão.'}else for(const x of entries){let el=document.createElement('div');el.className='event '+x.source;let t=document.createElement('time');t.textContent=new Date(x.timestamp_ms).toLocaleTimeString('pt-BR')+' · '+(x.source==='attacker'?'ATACANTE':'SISTEMA');let msg=document.createElement('div');msg.textContent=x.message;el.append(t,msg);output.append(el)}for(const m of ['secure','insecure']){let runs=(s.runs||[]).filter(r=>r.mode===m), sel=$(`select-${m}`), chosen=sel.value;let ids=runs.map(r=>String(r.id)).join(',');if(sel.dataset.ids!==ids){sel.replaceChildren();for(const r of runs){let o=document.createElement('option');o.value=r.id;o.textContent=`${r.scenario} · ${new Date(r.started_ms).toLocaleString('pt-BR')}`;sel.append(o)}sel.dataset.ids=ids;if(runs.some(r=>String(r.id)===chosen))sel.value=chosen}let x=runs.find(r=>String(r.id)===sel.value);$(`compare-${m}`).textContent=x?`${x.state} · ${x.sample_count||0} amostras · ${x.security_events?.length||0} eventos de segurança · ${x.events?.map(e=>e.message).join(' → ')||''}`:'Nenhuma execução concluída.'}}
-for(const m of ['secure','insecure'])$(`select-${m}`).onchange=()=>{if(lastState)render(lastState)};let stream=new EventSource('/api/stream');stream.onmessage=e=>{try{render(JSON.parse(e.data))}catch(err){$('status').textContent='Erro ao atualizar console: '+err.message}};stream.onerror=()=>{$('connection').textContent='○ Reconectando…'};
-</script></body></html>
+const $ = id => document.getElementById(id);
+let lastState = null;
+let activeTab = 'sniff';
+let selectedPacketIdx = 0;
+let automaticReplay = true;
+
+const TAB_LABELS = { sniff: 'Sniff', replay: 'Replay + Anomalia', hijack: 'Hijack AC' };
+
+function el(tag, attrs = {}, children = []) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === 'class') node.className = v;
+    else if (k === 'text') node.textContent = v;
+    else if (k.startsWith('on')) node.addEventListener(k.slice(2), v);
+    else if (v !== undefined && v !== null) node.setAttribute(k, v);
+  }
+  for (const child of children) {
+    if (child !== null && child !== undefined) node.append(child);
+  }
+  return node;
+}
+
+async function post(path, body = {}) {
+  try {
+    const r = await fetch(path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    const data = await r.json();
+    if (!r.ok) throw Error(data.detail || 'Falha na operação');
+    $('status').textContent = '';
+  } catch (err) {
+    $('status').textContent = err.message;
+  }
+}
+
+for (const b of document.querySelectorAll('[data-mode]')) {
+  b.onclick = () => post('/api/mode', { mode: b.dataset.mode });
+}
+for (const tab of document.querySelectorAll('[data-tab]')) {
+  tab.onclick = () => {
+    activeTab = tab.dataset.tab;
+    selectedPacketIdx = 0;
+    document.querySelectorAll('[data-tab]').forEach(t => t.classList.toggle('active', t.dataset.tab === activeTab));
+    if (lastState) render(lastState);
+  };
+}
+
+function getStageRun(s, scenario) {
+  const active = s.attacker?.run;
+  if (active && active.scenario === scenario) return active;
+  return (s.runs || []).find(r => r.scenario === scenario && r.mode === s.security?.mode)
+    || (s.runs || []).find(r => r.scenario === scenario)
+    || null;
+}
+
+function renderVerdict(kind, title, subtitle, pill) {
+  return el('div', { class: `verdict ${kind}` }, [
+    el('div', {}, [el('strong', { text: title }), el('span', { text: subtitle })]),
+    pill ? el('span', { class: `badge ${kind}`, text: pill }) : null,
+  ]);
+}
+
+function renderKvTable(pairs) {
+  const table = el('table', { class: 'kv-table' });
+  for (const [k, v] of pairs) {
+    table.append(el('tr', {}, [
+      el('th', { text: k }),
+      el('td', { class: 'mono', text: String(v) }),
+    ]));
+  }
+  return table;
+}
+
+$('btn-run-sniff').onclick = () => post('/api/run', {
+  scenario: 'sniff',
+  automatic: true,
+  filter_device_type: $('sniff-type').value || null,
+  filter_device_id: $('sniff-device').value || null,
+});
+$('btn-run-hijack').onclick = () => post('/api/run', {
+  scenario: 'hijack',
+  automatic: true,
+  power_on: $('hijack-power').value === 'true',
+  target_temp_c: parseFloat($('hijack-temp').value) || 28.0,
+  fan_speed_pct: parseInt($('hijack-fan').value, 10) || 0,
+});
+
+function syncControlBars(s, ready, busy) {
+  $('controls-sniff').classList.toggle('hidden', activeTab !== 'sniff');
+  $('controls-hijack').classList.toggle('hidden', activeTab !== 'hijack');
+  const sniffBtn = $('btn-run-sniff');
+  sniffBtn.disabled = !ready || busy;
+  sniffBtn.textContent = busy && s.attacker?.run?.scenario === 'sniff' ? 'Capturando pacotes…' : '◉ Capturar pacotes';
+  const hijackBtn = $('btn-run-hijack');
+  hijackBtn.disabled = !ready || busy;
+  hijackBtn.textContent = busy && s.attacker?.run?.scenario === 'hijack' ? 'Executando tentativas…' : '⚡ Enviar comando gRPC';
+
+  const devSel = $('sniff-device');
+  const devices = (s.devices || []).map(d => d.device_id).sort();
+  const sig = devices.join(',');
+  if (devSel.dataset.ids !== sig) {
+    const prev = devSel.value;
+    devSel.replaceChildren(el('option', { value: '', text: 'Qualquer dispositivo' }));
+    for (const id of devices) devSel.append(el('option', { value: id, text: id }));
+    devSel.dataset.ids = sig;
+    if (devices.includes(prev)) devSel.value = prev;
+  }
+}
+
+function renderSniffStage(s, run) {
+  const box = el('div');
+  const f = run?.details?.filter;
+  const filterLabel = f && (f.device_id || f.device_type)
+    ? `Filtro ativo: ${[f.device_type, f.device_id].filter(Boolean).join(' · ')}`
+    : 'Capturando datagramas UDP chegando ao Gateway (:9998).';
+  box.append(
+    el('div', { class: 'between stage-head' }, [
+      el('div', {}, [
+        el('h3', { text: '1 · Inspecionar Telemetria (Sniffing UDP)' }),
+        el('p', { text: filterLabel }),
+      ]),
+    ])
+  );
+
+  const packets = run?.details?.packets || [];
+  if (!packets.length) {
+    box.append(el('div', { class: 'empty', text: 'Escolha um filtro acima (opcional) e clique em "Capturar pacotes" para interceptar datagramas UDP.' }));
+    return box;
+  }
+
+  const verdict = run.details.verdict;
+  if (verdict === 'exposed') {
+    box.append(renderVerdict(
+      'bad',
+      'DADOS EXPOSTOS EM TEXTO CLARO',
+      'Os pacotes Protobuf trafegam sem cifragem: qualquer nó na rede lê temperaturas, potência e alertas.',
+      `${packets.length} pacote(s) legíveis`
+    ));
+  } else if (verdict === 'protected') {
+    box.append(renderVerdict(
+      'ok',
+      'PAYLOAD CIFRADO (AES-256-GCM + HMAC-SHA256)',
+      'Apenas cabeçalho público de roteamento/autenticação aparece; as métricas internas são ilegíveis sem a chave.',
+      `${packets.length} pacote(s) protegidos`
+    ));
+  }
+
+  if (selectedPacketIdx >= packets.length) selectedPacketIdx = 0;
+  const list = el('div', { class: 'pkt-list' });
+  packets.forEach((p, idx) => {
+    const row = el('div', {
+      class: `pkt-row${idx === selectedPacketIdx ? ' selected' : ''}`,
+      onclick: () => { selectedPacketIdx = idx; render(lastState); },
+    }, [
+      el('span', { class: 'mono', text: `#${idx + 1}` }),
+      el('span', { class: 'mono', text: `${p.src} → ${p.dst}` }),
+      el('span', { class: 'badge info', text: p.protocol }),
+      el('span', { class: 'mono', text: `${p.size_bytes} B` }),
+      el('span', { class: 'mono', text: p.device_id || '—' }),
+      el('span', { text: p.summary || '' }),
+    ]);
+    list.append(row);
+  });
+  box.append(list);
+
+  const pkt = packets[selectedPacketIdx];
+  const left = el('div', { class: `card ${pkt.encrypted ? 'ok' : 'bad'}` }, [
+    el('div', { class: 'between' }, [
+      el('span', { class: 'card-label', text: 'Pacote decodificado' }),
+      el('span', { class: `badge ${pkt.encrypted ? 'ok' : 'bad'}`, text: pkt.format }),
+    ]),
+  ]);
+
+  const rows = [
+    ['Origem (IP:porta)', pkt.src],
+    ['Destino (IP:porta)', pkt.dst],
+    ['Protocolo / Tamanho', `${pkt.protocol} · ${pkt.size_bytes} bytes`],
+  ];
+  if (pkt.encrypted && pkt.header) {
+    rows.push(
+      ['Envelope Magic / Tipo', `${pkt.header.magic} · ${pkt.header.kind}`],
+      ['Remetente (autenticado)', pkt.header.sender],
+      ['Número de Sequência', `#${pkt.header.sequence}`],
+      ['Timestamp do Envelope', new Date(pkt.header.timestamp_ms).toLocaleTimeString('pt-BR')],
+      ['Nonce AES-GCM (96 bits)', pkt.nonce_hex],
+      ['Ciphertext (ilegível)', `${(pkt.ciphertext_hex || '').slice(0, 48)}…`],
+      ['Tag HMAC-SHA256', `${(pkt.hmac_hex || '').slice(0, 32)}…`],
+      ['Métricas (Temp/Watts)', 'INDISPONÍVEL — cifrado com AES-256-GCM']
+    );
+  } else if (pkt.fields) {
+    for (const [k, v] of Object.entries(pkt.fields)) {
+      const display = k === 'timestamp_ms' ? `${v} (${new Date(v).toLocaleTimeString('pt-BR')})` : v;
+      rows.push([k, display]);
+    }
+  }
+  left.append(renderKvTable(rows));
+
+  const right = el('div', { class: 'card' }, [
+    el('div', { class: 'between' }, [
+      el('span', { class: 'card-label', text: 'Bytes capturados na rede (Hex + ASCII)' }),
+      el('span', { class: 'mono', text: `${pkt.size_bytes} bytes` }),
+    ]),
+    el('pre', { class: 'hex mono', text: pkt.hex_dump || '' }),
+  ]);
+
+  box.append(el('div', { class: 'grid-2' }, [left, right]));
+  return box;
+}
+
+function renderReplayStage(s, run, ready, busy) {
+  const box = el('div');
+  const activeRun = s.attacker?.run;
+  const isWaiting = activeRun?.scenario === 'replay' && activeRun.state === 'waiting';
+  const isReplaying = activeRun?.scenario === 'replay' && activeRun.state === 'replaying';
+
+  const controls = el('div', { class: 'row' }, [
+    el('label', { class: 'toggle' }, [
+      (() => {
+        const cb = el('input', { type: 'checkbox' });
+        cb.checked = automaticReplay;
+        cb.onchange = () => { automaticReplay = cb.checked; };
+        return cb;
+      })(),
+      document.createTextNode('Automático'),
+    ]),
+    el('button', {
+      class: 'btn-primary',
+      text: busy && activeRun?.scenario === 'replay' ? 'Executando replay…' : '↻ Iniciar Replay + Anomalia',
+      ...(ready && !busy ? {} : { disabled: 'disabled' }),
+      onclick: () => post('/api/run', { scenario: 'replay', automatic: automaticReplay }),
+    }),
+    isWaiting ? el('button', {
+      class: 'btn-success',
+      text: '▶ Acionar anomalia e continuar',
+      onclick: () => post('/api/continue'),
+    }) : null,
+    isReplaying ? el('button', {
+      class: 'btn-danger',
+      text: '■ Parar replay',
+      onclick: () => post('/api/stop'),
+    }) : null,
+  ]);
+
+  box.append(
+    el('div', { class: 'between stage-head' }, [
+      el('div', {}, [
+        el('h3', { text: '2 · Replay Puro para Mascarar Anomalia (Combo com Sniff)' }),
+        el('p', { text: 'Captura pacote normal, observa o pacote real de anomalia na rede e reenvia cópias antigas continuamente.' }),
+      ]),
+      controls,
+    ])
+  );
+
+  const d = run?.details;
+  if (!d || !d.stage) {
+    box.append(el('div', { class: 'empty', text: 'Clique em "Iniciar Replay + Anomalia" para acompanhar a captura, o alerta real e a rajada de replay ao vivo.' }));
+    return box;
+  }
+
+  const isSecureRun = run.mode === 'secure';
+  if (d.verdict === 'blocked' || (isSecureRun && d.rejected_count > 0)) {
+    box.append(renderVerdict(
+      'ok',
+      'REPLAY BLOQUEADO PELO GATEWAY',
+      'O Gateway detectou número de sequência repetido ou timestamp fora da janela (±5s) e preservou o alerta térmico real.',
+      `${d.rejected_count || 0} rejeições registradas`
+    ));
+  } else if (d.verdict === 'masked' || (!isSecureRun && d.sent_count > 0)) {
+    box.append(renderVerdict(
+      'bad',
+      'ESTADO E GRÁFICO MASCARADOS POR REPLAY',
+      'Sem HMAC, o atacante reenvia o pacote normal com timestamp atualizado — o card fica ONLINE normal e o gráfico despenca no presente.',
+      `${d.accepted_copies || 0} cópias aceitas`
+    ));
+  } else {
+    box.append(renderVerdict('warn', 'CENÁRIO EM ANDAMENTO', `Etapa atual: ${d.stage}`, run.state));
+  }
+
+  const cap = d.captured_packet;
+  const anom = d.anomaly_packet;
+  const step1Done = !!cap;
+  const step2Done = !!anom || d.stage === 'replaying' || d.stage === 'completed';
+  const step3Active = d.stage === 'replaying';
+  const step3Done = d.stage === 'completed';
+
+  box.append(el('div', { class: 'steps' }, [
+    el('div', { class: `step ${step1Done ? 'done' : 'active'}` }, [
+      el('div', { class: 'step-num', text: 'Etapa 1 · Captura Normal' }),
+      el('strong', { text: cap ? cap.summary : 'Aguardando pacote normal…' }),
+      el('small', { class: 'mono', text: cap ? `${cap.src} → ${cap.dst} (${cap.size_bytes} B)` : 'Escutando UDP :9998' }),
+    ]),
+    el('div', { class: `step ${step2Done ? 'done' : step1Done ? 'active' : ''}` }, [
+      el('div', { class: 'step-num', text: 'Etapa 2 · Anomalia Real' }),
+      el('strong', { text: anom ? anom.summary : isWaiting ? 'Pausado (aguardando clique)' : 'Aguardando disparo…' }),
+      el('small', { class: 'mono', text: anom ? `${anom.src} → ${anom.dst}` : 'Sensor temp-01-turing' }),
+    ]),
+    el('div', { class: `step ${step3Done ? 'done' : step3Active ? 'active' : ''}` }, [
+      el('div', { class: 'step-num', text: 'Etapa 3 · Rajada Sustentada' }),
+      el('strong', { text: `${d.sent_count || 0} cópia(s) reenviada(s)` }),
+      el('small', { text: step3Active ? 'Reenviando a cada 0,35s (até 25s ou Parar)' : step3Done ? 'Rajada concluída' : 'Aguardando etapa 2' }),
+    ]),
+  ]));
+
+  const liveTemp = (s.devices || []).find(dev => dev.device_id === 'temp-01-turing');
+  const gwSummary = (activeRun?.scenario === 'replay' ? liveTemp?.state_summary : null)
+    || d.gateway_device?.state_summary
+    || liveTemp?.state_summary
+    || 'Aguardando…';
+  const gwAlertVisible = gwSummary.includes('[ALERTA]');
+  const realSummary = d.real_sensor_packet?.summary || anom?.summary || 'Aguardando pacote real…';
+
+  box.append(el('div', { class: 'grid-3' }, [
+    el('div', { class: 'card bad' }, [
+      el('div', { class: 'card-label', text: 'Sensor Real (na rede)' }),
+      el('div', { class: 'card-big', text: realSummary }),
+      el('div', { class: 'card-sub mono', text: d.real_sensor_packet ? `${d.real_sensor_packet.src} → ${d.real_sensor_packet.dst}` : '172.30.53.12 → 172.30.53.10:9998' }),
+    ]),
+    el('div', { class: 'card warn' }, [
+      el('div', { class: 'card-label', text: 'Atacante (Replay Puro)' }),
+      el('div', { class: 'card-big', text: `${d.sent_count || 0} pacotes reenviados` }),
+      el('div', { class: 'card-sub', text: cap ? `Payload repetido: ${cap.summary}` : '—' }),
+    ]),
+    el('div', { class: `card ${isSecureRun ? (gwAlertVisible ? 'ok' : 'warn') : (gwAlertVisible ? 'warn' : 'bad')}` }, [
+      el('div', { class: 'card-label', text: 'Estado visto no Gateway' }),
+      el('div', { class: 'card-big', text: gwSummary }),
+      el('div', {
+        class: 'card-sub',
+        text: isSecureRun
+          ? `Rejeições de segurança: ${d.rejected_count || 0} · Alerta preservado`
+          : `Cópias antigas aceitas no SQLite: ${d.accepted_copies || 0}`,
+      }),
+    ]),
+  ]));
+
+  const feed = d.wire_feed || [];
+  const feedPanel = el('div', { class: 'card', style: 'margin-top:14px' }, [
+    el('div', { class: 'between' }, [
+      el('span', { class: 'card-label', text: 'Pacotes observados na rede (Sniff + Replay ao vivo)' }),
+      el('span', { class: 'card-sub', text: `${feed.length} eventos recentes` }),
+    ]),
+  ]);
+  const feedList = el('div', { class: 'feed' });
+  for (const item of feed) {
+    const tag = item.origin === 'sensor' ? 'SENSOR REAL' : item.origin === 'replay' ? 'REPLAY ATACANTE' : 'CAPTURA';
+    const badgeClass = item.origin === 'sensor' ? 'bad' : item.origin === 'replay' ? 'warn' : 'info';
+    feedList.append(el('div', { class: `feed-item ${item.origin}` }, [
+      el('span', { class: `badge ${badgeClass}`, text: tag }),
+      el('span', { class: 'mono', text: new Date(item.timestamp_ms).toLocaleTimeString('pt-BR') }),
+      el('span', { class: 'mono', text: `${item.src} → ${item.dst}` }),
+      el('strong', { text: item.summary }),
+    ]));
+  }
+  feedPanel.append(feedList);
+  box.append(feedPanel);
+  return box;
+}
+
+function renderHijackStage(s, run) {
+  const box = el('div');
+  box.append(
+    el('div', { class: 'between stage-head' }, [
+      el('div', {}, [
+        el('h3', { text: '3 · Tentativa de Controle do Ar-Condicionado (gRPC :50051)' }),
+        el('p', { text: 'Atacante tenta enviar SetControl personalizado direto ao atuador sem certificado de cliente.' }),
+      ]),
+    ])
+  );
+
+  const liveAc = (s.devices || []).find(dev => dev.device_id === 'ac-01-carnot');
+  const d = run?.details;
+  if (!d || !d.attempts) {
+    box.append(el('div', { class: 'card' }, [
+      el('div', { class: 'card-label', text: 'Estado atual do alvo · ac-01-carnot (172.30.53.11:50051)' }),
+      el('div', { class: 'card-big', text: liveAc?.state_summary || 'Aguardando telemetria do AC…' }),
+      el('div', { class: 'card-sub', text: 'Configure ação, temperatura e fan acima e clique em "Enviar comando gRPC".' }),
+    ]));
+    return box;
+  }
+
+  if (d.verdict === 'hijacked') {
+    box.append(renderVerdict(
+      'bad',
+      'ATUADOR INVADIDO SEM CREDENCIAIS',
+      'O servidor gRPC aceitou o comando remoto em texto claro e alterou a configuração do Ar-Condicionado.',
+      'FALHA DE AUTENTICAÇÃO'
+    ));
+  } else if (d.verdict === 'blocked') {
+    box.append(renderVerdict(
+      'ok',
+      'ATAQUE BLOQUEADO POR mTLS',
+      'O servidor gRPC recusou conexões sem certificado de cliente válido assinado pela CA local.',
+      'mTLS ATIVO'
+    ));
+  }
+
+  const afterText = d.after_state || liveAc?.state_summary || 'Aguardando…';
+  const changed = d.verdict === 'hijacked';
+  box.append(el('div', { class: 'card' }, [
+    el('div', { class: 'between' }, [
+      el('span', { class: 'card-label', text: `Alvo: ${d.device_id} (${d.target})` }),
+      el('span', { class: 'badge info mono', text: d.command }),
+    ]),
+    el('div', { class: 'ac-compare' }, [
+      el('div', { class: 'card' }, [
+        el('div', { class: 'card-label', text: 'Estado Antes' }),
+        el('div', { class: 'card-big', text: d.before_state || '—' }),
+      ]),
+      el('div', { class: 'arrow-big', text: '→' }),
+      el('div', { class: `card ${changed ? 'bad' : 'ok'}` }, [
+        el('div', { class: 'card-label', text: 'Estado Depois' }),
+        el('div', { class: 'card-big', text: afterText }),
+      ]),
+    ]),
+  ]));
+
+  const attemptsGrid = el('div', { class: 'grid-2', style: 'margin-top:14px' });
+  for (const att of d.attempts) {
+    attemptsGrid.append(el('div', { class: `card ${att.success ? 'bad' : 'ok'}` }, [
+      el('div', { class: 'between' }, [
+        el('strong', { text: att.label }),
+        el('span', { class: `badge ${att.success ? 'bad' : 'ok'}`, text: att.success ? 'INVADIDO' : 'BLOQUEADO' }),
+      ]),
+      el('pre', { class: 'hex mono', style: 'max-height:130px', text: att.detail }),
+    ]));
+  }
+  box.append(attemptsGrid);
+  return box;
+}
+
+function summarizeRun(r) {
+  if (!r) return 'Nenhuma execução concluída para este cenário.';
+  const d = r.details || {};
+  if (r.scenario === 'sniff') {
+    const count = (d.packets || []).length;
+    return d.verdict === 'protected'
+      ? `PROTEGIDO · ${count} pacote(s) cifrados com AES-256-GCM + HMAC-SHA256`
+      : `EXPOSTO · ${count} pacote(s) lidos em texto claro (${(d.packets?.[0]?.summary) || ''})`;
+  }
+  if (r.scenario === 'replay') {
+    return r.mode === 'secure'
+      ? `BLOQUEADO · ${d.sent_count || 0} reenviados · ${d.rejected_count || 0} rejeições no Gateway`
+      : `MASCARADO · ${d.sent_count || 0} reenviados · ${d.accepted_copies || 0} cópias aceitas`;
+  }
+  return d.verdict === 'hijacked'
+    ? `INVADIDO · AC alterado (${d.before_state || ''} → ${d.after_state || ''})`
+    : `BLOQUEADO · ${(d.attempts || []).length} tentativa(s) barradas no handshake mTLS`;
+}
+
+function render(s) {
+  lastState = s;
+  const mode = s.security?.mode;
+  const run = s.attacker?.run;
+  const ready = !!s.ready;
+  const busy = !!run;
+
+  if (run && run.scenario !== activeTab) {
+    activeTab = run.scenario;
+    document.querySelectorAll('[data-tab]').forEach(t => t.classList.toggle('active', t.dataset.tab === activeTab));
+  }
+
+  $('connection').textContent = ready ? '● Conectado' : s.switching ? '⟳ Reiniciando' : '○ Indisponível';
+  $('mode').textContent = mode === 'secure' ? '● SEGURO' : mode === 'insecure' ? '● INSEGURO' : 'Modo desconhecido';
+  $('mode').className = 'badge ' + (mode || '');
+  $('status').textContent = s.switch_error || s.error || (s.switching ? 'Recriando serviços no novo modo…' : '');
+  document.querySelectorAll('[data-mode]').forEach(b => { b.disabled = !ready || busy; });
+
+  syncControlBars(s, ready, busy);
+  const stage = $('stage');
+  stage.replaceChildren();
+  const stageRun = getStageRun(s, activeTab);
+  if (activeTab === 'sniff') stage.append(renderSniffStage(s, stageRun));
+  else if (activeTab === 'replay') stage.append(renderReplayStage(s, stageRun, ready, busy));
+  else stage.append(renderHijackStage(s, stageRun));
+
+  $('compare-title').textContent = TAB_LABELS[activeTab];
+  for (const m of ['insecure', 'secure']) {
+    const runs = (s.runs || []).filter(r => r.mode === m && r.scenario === activeTab);
+    const sel = $(`select-${m}`);
+    const chosen = sel.value;
+    const ids = runs.map(r => String(r.id)).join(',');
+    if (sel.dataset.ids !== ids) {
+      sel.replaceChildren();
+      for (const r of runs) {
+        const o = el('option', {
+          value: String(r.id),
+          text: `${new Date(r.started_ms).toLocaleString('pt-BR')} · ${r.state}`,
+        });
+        sel.append(o);
+      }
+      sel.dataset.ids = ids;
+      if (runs.some(r => String(r.id) === chosen)) sel.value = chosen;
+    }
+    const picked = runs.find(r => String(r.id) === sel.value);
+    $(`compare-${m}`).textContent = summarizeRun(picked);
+  }
+
+  const output = $('events');
+  output.replaceChildren();
+  const gw = (s.security?.events || []).map(x => ({
+    timestamp_ms: x.timestamp_ms,
+    source: 'system',
+    message: 'Gateway: ' + x.message,
+  }));
+  const entries = [...(stageRun?.events || []), ...gw]
+    .sort((a, b) => b.timestamp_ms - a.timestamp_ms)
+    .slice(0, 60);
+  if (!entries.length) {
+    output.append(el('p', { text: 'Nenhum evento nesta sessão.' }));
+  } else {
+    for (const x of entries) {
+      output.append(el('div', { class: 'event ' + x.source }, [
+        el('time', { text: `${new Date(x.timestamp_ms).toLocaleTimeString('pt-BR')} · ${x.source === 'attacker' ? 'ATACANTE' : 'SISTEMA'}` }),
+        el('div', { text: x.message }),
+      ]));
+    }
+  }
+}
+
+for (const m of ['insecure', 'secure']) {
+  $(`select-${m}`).onchange = () => { if (lastState) render(lastState); };
+}
+
+const stream = new EventSource('/api/stream');
+stream.onmessage = e => {
+  try { render(JSON.parse(e.data)); }
+  catch (err) { $('status').textContent = 'Erro ao atualizar console: ' + err.message; }
+};
+stream.onerror = () => { $('connection').textContent = '○ Reconectando…'; };
+</script>
+</body>
+</html>
