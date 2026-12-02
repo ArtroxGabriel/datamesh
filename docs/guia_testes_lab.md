@@ -28,8 +28,9 @@ Suba o laboratório com um único comando:
 ```bash
 # Subir (ou use DATAMESH_SECURITY_MODE=secure mise exec -- task lab-up)
 mise exec -- task lab-up
-# Reconstruir imagens antes de subir:
+# Reconstruir imagens / limpar volumes e credenciais antes de subir:
 mise exec -- task lab-up -- --rebuild
+mise exec -- task lab-up -- --cleanup --rebuild
 
 # Parar containers / Limpeza total (volumes, containers extras e credenciais)
 mise exec -- task lab-down
